@@ -226,6 +226,33 @@ class GraphUndirectedWeighted[T]:
         self.connections[node2][node1] = weight
 
 
+def _relax_neighbours[T](
+    graph: GraphUndirectedWeighted[T],
+    node: T,
+    dist: dict[T, int],
+    parent: dict[T, T | None],
+    priority_queue: MinPriorityQueue[T],
+) -> None:
+    """
+    Update the best known connections from `node` to its neighbours.
+
+    >>> graph = GraphUndirectedWeighted()
+    >>> graph.add_edge("a", "b", 3)
+    >>> queue = MinPriorityQueue()
+    >>> queue.push("b", maxsize)
+    >>> dist = {"a": 0, "b": maxsize}
+    >>> parent = {"a": None, "b": None}
+    >>> _relax_neighbours(graph, "a", dist, parent, queue)
+    >>> dist["b"], parent["b"], queue.heap[0][1]
+    (3, 'a', 3)
+    """
+    for neighbour in graph.connections[node]:
+        if dist[neighbour] > dist[node] + graph.connections[node][neighbour]:
+            dist[neighbour] = dist[node] + graph.connections[node][neighbour]
+            priority_queue.update_key(neighbour, dist[neighbour])
+            parent[neighbour] = node
+
+
 def prims_algo[T](
     graph: GraphUndirectedWeighted[T],
 ) -> tuple[dict[T, int], dict[T, T | None]]:
@@ -261,18 +288,10 @@ def prims_algo[T](
     # initialization
     node = priority_queue.extract_min()
     dist[node] = 0
-    for neighbour in graph.connections[node]:
-        if dist[neighbour] > dist[node] + graph.connections[node][neighbour]:
-            dist[neighbour] = dist[node] + graph.connections[node][neighbour]
-            priority_queue.update_key(neighbour, dist[neighbour])
-            parent[neighbour] = node
+    _relax_neighbours(graph, node, dist, parent, priority_queue)
 
     # running prim's algorithm
     while not priority_queue.is_empty():
         node = priority_queue.extract_min()
-        for neighbour in graph.connections[node]:
-            if dist[neighbour] > dist[node] + graph.connections[node][neighbour]:
-                dist[neighbour] = dist[node] + graph.connections[node][neighbour]
-                priority_queue.update_key(neighbour, dist[neighbour])
-                parent[neighbour] = node
+        _relax_neighbours(graph, node, dist, parent, priority_queue)
     return dist, parent
