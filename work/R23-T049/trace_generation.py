@@ -41,13 +41,9 @@ def trace_one_generation() -> dict[str, object]:
     breakpoint()
 
     selection_state = random.getstate()
-    tournament_selection = chose_ts(
-        fitness_values, population, POPULATION_SIZE
-    )
+    tournament_selection = chose_ts(fitness_values, population, POPULATION_SIZE)
     random.setstate(selection_state)
-    roulette_selection = chose_rws(
-        fitness_values, population, POPULATION_SIZE
-    )
+    roulette_selection = chose_rws(fitness_values, population, POPULATION_SIZE)
     breakpoint()
 
     next_generation = copy.deepcopy(roulette_selection)
@@ -64,9 +60,7 @@ def trace_one_generation() -> dict[str, object]:
     breakpoint()
 
     for index in range(POPULATION_SIZE):
-        next_generation[index] = mutate(
-            next_generation[index], MUTATION_PROBABILITY
-        )
+        next_generation[index] = mutate(next_generation[index], MUTATION_PROBABILITY)
     breakpoint()
 
     return {
